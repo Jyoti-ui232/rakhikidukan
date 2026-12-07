@@ -1,6 +1,6 @@
-# Admin Modules
+# Admin Modules – Rakhi Ki Dukan
 
-Admin URL prefix: `/admin`. Separate guard. Spatie roles:
+Admin URL prefix: `/admin`. Separate `admin` guard. Spatie roles (seeded in `RolePermissionSeeder`, not yet applied to DB):
 
 - Super Admin
 - Manager
@@ -9,9 +9,13 @@ Admin URL prefix: `/admin`. Separate guard. Spatie roles:
 - Product Manager
 - Content Manager
 
-Each module lists intended permissions: `view`, `create`, `update`, `delete`, plus extras where needed (`dispatch`, `refund`, `export`).
+Each module lists intended permissions: `view`, `create`, `update`, `delete`, plus extras where needed (`dispatch`, `refund`, `export`, `adjust`).
 
 UI: sidebar, dashboard cards, searchable/filterable paginated tables, Bootstrap forms, confirmation dialogs, status badges, AJAX for inline status toggles only.
+
+Look/feel inspiration: Devbhoomi Naturals admin UX only — **no code reuse**.
+
+**Current code:** `Admin\Auth\LoginController`, `Admin\DashboardController`, routes in `routes/admin.php`. Blade views `admin.auth.login` and `admin.dashboard` are **not created yet**.
 
 ---
 
@@ -28,7 +32,7 @@ UI: sidebar, dashboard cards, searchable/filterable paginated tables, Bootstrap 
 | 9 | Currencies | CRUD, symbol, decimals, default, rates, status |
 | 10 | Shipping & couriers | Methods, country rates, free-shipping rules, postal serviceability, estimates, tracking templates |
 | 11 | Coupons | Percent/fixed, min/max, limits, country/product/category, dates |
-| 12 | CMS | Logo/favicon (use owner files), contacts, header/footer, announcement, mega menu, banners, homepage sections (order, enable, bind products/categories), pages, social, popups |
+| 12 | CMS | Logo/favicon (use owner **Rakhi Ki Dukan** files), contacts, header/footer, announcement, mega menu, banners, homepage sections (order, enable, bind products/categories), pages, social, popups |
 | 13 | Blogs | Categories, posts, SEO, publish |
 | 14 | Festival pages | Landing CMS |
 | 15 | Payments | Razorpay keys (env/settings encrypted), COD per country, transactions, refunds |

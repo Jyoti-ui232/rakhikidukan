@@ -1,10 +1,24 @@
-# Database Schema (Phase 0 design)
+# Database Schema – Rakhi Ki Dukan (Phase 0 design)
 
 MariaDB 10.4 / MySQL 8. InnoDB, utf8mb4. Money columns: `DECIMAL(12,2)` unless a currency needs more precision (`currencies.decimal_places`). Do not store historical order amounts only as live product prices.
 
 Soft deletes where the record is referenced by orders. Hard delete only when safe (unused coupons, draft CMS, unused countries with no orders).
 
-This is the logical design. Migration names and exact column lists will be created in Phase 1–10; this file is the source of truth until then.
+**Inspection note (this machine, 7 Dec 2026):** database `rakhikidukan` exists with **0 tables**. Migrations are written but not yet applied. Apply only after Phase 0 approval.
+
+This file is the logical design source of truth for upcoming migrations (Phases 1–10) beyond the auth/permission migrations already in the repo.
+
+---
+
+## Already migrated in code (not yet applied to DB)
+
+Laravel defaults: `users`, `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
+
+Project additions (migration files present):
+
+- `users`: `phone`, `status`, `deleted_at`
+- `admins` + `admin_password_reset_tokens`
+- Spatie permission tables (`roles`, `permissions`, pivots)
 
 ---
 
@@ -17,12 +31,13 @@ id, name, email unique, password, phone, email_verified_at, status, remember_tok
 id, name, email unique, password, status, last_login_at, remember_token, timestamps, softDeletes
 
 **roles, permissions, model_has_roles, model_has_permissions, role_has_permissions**  
-Spatie tables.
+Spatie tables (`guard_name` = `admin` for staff RBAC).
 
 **addresses**  
 id, user_id nullable, type (billing/shipping), first_name, last_name, phone, line1, line2, city, state, postal_code, country_id, is_default, timestamps
 
-**password_reset_tokens, sessions** – Laravel defaults.
+**password_reset_tokens, sessions** – Laravel defaults.  
+**admin_password_reset_tokens** – admin broker.
 
 ---
 

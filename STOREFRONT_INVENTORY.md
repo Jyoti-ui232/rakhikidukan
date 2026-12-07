@@ -1,6 +1,8 @@
-# Storefront Page Inventory
+# Storefront Page Inventory – Rakhi Ki Dukan
 
-Original Blade implementation inspired by rakhi.com information architecture. Content and images will be admin-managed / owner-supplied.
+Original Blade implementation inspired by rakhi.com information architecture. Content and images will be admin-managed / owner-supplied. Brand name everywhere: **Rakhi Ki Dukan**.
+
+**Current code:** `HomeController` and customer auth controllers exist; views `storefront.home`, `storefront.auth.*`, etc. are **not created yet** (only default `welcome.blade.php` remains).
 
 ## Global chrome
 
@@ -23,7 +25,7 @@ Original Blade implementation inspired by rakhi.com information architecture. Co
 | cart | Cart | Qty, coupon, summary |
 | checkout | Checkout | Customer + recipient, addresses, shipping, payment |
 | checkout.success | Order confirmation | |
-| login / register / password | Auth | Email verification |
+| login / register / password | Auth | Email verification (controllers present) |
 | account.* | Account dashboard, profile, addresses, orders, tracking, cancel/return, wishlist, reviews |
 | country.landing | Send rakhi to {country} | SEO landing |
 | festivals.show | Festival collection | |

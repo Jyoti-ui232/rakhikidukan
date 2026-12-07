@@ -1,10 +1,26 @@
-# Testing Report
+# Testing Report – Rakhi Ki Dukan
 
-No application code exists yet. This file defines the QA bar for later phases.
+Phase 0 is documentation and inspection only. Automated product tests are not yet meaningful beyond Laravel’s default example tests.
 
 ## Principle
 
-A feature is not complete until the happy path works, important failures are handled, and automated tests exist for the cases listed in the master prompt.
+A feature is not complete until the happy path works, important failures are handled, and automated tests exist for the cases listed below.
+
+## Environment (this machine)
+
+| Item | Value |
+|---|---|
+| PHP | 8.2.12 |
+| Laravel | 12.75.0 |
+| PHPUnit | ^11.5 (via Composer) |
+| Command | `php artisan test` / `composer test` |
+
+## Existing tests
+
+- `tests/Unit/ExampleTest.php`
+- `tests/Feature/ExampleTest.php`
+
+No auth/catalogue/order feature tests yet. Controllers for login exist; Blade views are missing, so end-to-end HTTP tests would fail until Phase 1 views land.
 
 ## Planned automated tests (PHPUnit)
 
@@ -31,15 +47,10 @@ A feature is not complete until the happy path works, important failures are han
 4. Dispatch with tracking → customer sees tracking
 5. Mobile header, mega menu, cart drawer
 6. 404 and redirect
-
-## Environment used for future runs
-
-- PHP 8.2.12
-- PHPUnit via Composer
-- `php artisan test`
+7. Branding: logo/favicon render as supplied **Rakhi Ki Dukan** assets
 
 ## Results
 
 | Date | Scope | Result |
 |---|---|---|
-| 2026-12-07 | Phase 0 | N/A – no app yet |
+| 2026-12-07 | Phase 0 | Inspection only – no feature QA; Laravel 12 app present; DB empty |

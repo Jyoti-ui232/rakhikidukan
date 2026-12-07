@@ -1,31 +1,25 @@
-# Technical Decisions
+# Technical Decisions – Rakhi Ki Dukan
 
-**Last updated:** 7 December 2026 (Phase 0 – pending owner approval)
+**Last updated:** 7 December 2026 (Phase 0 – owner corrections applied; awaiting approval to proceed)
 
 ---
 
-## 1. Laravel version recommendation
+## 1. Laravel version (confirmed)
 
 ### Environment constraint
 
-Local XAMPP PHP is **8.2.12**. Laravel 13 requires **PHP 8.3+**. Laravel 12 supports **PHP 8.2–8.5**.
+Local XAMPP PHP on this machine is **8.2.12**. Owner target for local and cPanel is **PHP 8.2**. Laravel 12 supports **PHP 8.2–8.5**. Laravel 13 requires PHP 8.3+ and is **out of scope**.
 
-PHP 8.2 security support ends **31 December 2026**. Production cPanel PHP version is not yet confirmed.
+### Decision
 
-### Recommendation (pending owner approval)
+**Use Laravel 12 only.** The repository already has `laravel/framework` **v12.75.0**. Do not install or migrate to Laravel 13.
 
-**Install Laravel 12** (`laravel/laravel` 12.x) now so the project runs on the current XAMPP stack without blocking Phase 1.
+| Option | Status |
+|---|---|
+| Laravel 12.x on PHP 8.2 | **Selected** – installed and required by owner |
+| Laravel 13.x | **Rejected** for this project |
 
-**Plan:** when local PHP and cPanel PHP are both 8.3 or 8.4, upgrade the app to Laravel 13 in a dedicated maintenance phase.
-
-Do **not** install Laravel 13 on PHP 8.2. Do **not** upgrade XAMPP PHP without owner approval.
-
-| Option | Laravel | PHP needed | Support notes |
-|---|---|---|---|
-| A – recommended now | 12.x | 8.2+ | Bug fixes ended Aug 2026; security fixes until Feb 2027 |
-| B – preferred long-term | 13.x | 8.3+ | Bug fixes until ~Q3 2027; security until Mar 2028 |
-
-Owner should also confirm the intended cPanel PHP version (8.2, 8.3, or 8.4).
+PHP 8.2 security support ends **31 December 2026**. That is an operational note for hosting/security planning; it does **not** change the Laravel 12 decision unless the owner later revises PHP and framework targets.
 
 ---
 
@@ -34,19 +28,19 @@ Owner should also confirm the intended cPanel PHP version (8.2, 8.3, or 8.4).
 | Layer | Choice | Why |
 |---|---|---|
 | Backend | Laravel 12 MVC | Matches PHP 8.2, Blade SEO, cPanel |
-| PHP | 8.2.12 local | Existing XAMPP |
-| Database | MariaDB 10.4 / MySQL 8 on cPanel | XAMPP default; Laravel-supported |
+| PHP | 8.2.12 local / 8.2 cPanel | Owner requirement |
+| Database | MariaDB 10.4 local / MySQL on cPanel | XAMPP default; Laravel-supported |
 | ORM | Eloquent | Standard, maintainable |
-| Auth | Dual guards (`web`, `admin`) + Laravel Fortify-style custom controllers **or** Breeze only for customers if it stays simple | Two user types without mixing tables |
-| RBAC | `spatie/laravel-permission` | Configurable roles at module/action level |
+| Auth | Dual guards (`web`, `admin`) with custom controllers | Two user types without mixing tables — scaffolding already present |
+| RBAC | `spatie/laravel-permission` | Configurable roles at module/action level — already installed |
 | Frontend | Blade + Bootstrap 5 + custom CSS + Alpine.js | Server-rendered, no SPA host requirements |
-| Admin UI | Custom Blade admin theme | Inspired by Devbhoomi UX, original implementation |
-| Images | GD (`intervention/image` v3) | Thumbnails; Imagick not installed |
+| Admin UI | Custom Blade admin theme | Inspired by Devbhoomi UX look/feel only — original implementation, no code reuse |
+| Images | GD (`intervention/image` v3) | Thumbnails; Imagick not required |
 | Payments | Official Razorpay PHP SDK | Owner requirement |
 | PDF invoices | `barryvdh/laravel-dompdf` | cPanel-friendly, no binary |
 | Excel export | `maatwebsite/excel` | Reports |
 | Queue | `database` | Works on shared cPanel without Redis |
-| Cache | `file` locally, `database` or `file` on cPanel | Redis later if hosting allows |
+| Cache | `database` (current `.env`) / `file` fallback | Redis later if hosting allows |
 | Mail | Laravel Mail + SMTP settings in DB/encrypted config | No hardcoded credentials |
 | Search (v1) | MySQL FULLTEXT + indexed name/sku | Avoid Meilisearch/Algolia cost |
 
@@ -54,33 +48,46 @@ Owner should also confirm the intended cPanel PHP version (8.2, 8.3, or 8.4).
 
 ---
 
-## 3. Packages and why they are needed
+## 3. Packages
 
-Only first-party Laravel plus these extras (to be installed after approval):
+### Already installed (composer)
+
+| Package | Purpose |
+|---|---|
+| `laravel/framework` ^12.0 (12.75.0) | Application framework |
+| `laravel/tinker` | REPL |
+| `spatie/laravel-permission` ^6.25 | Admin RBAC |
+| Dev: pint, sail, pail, phpunit, faker, mockery, collision | Tooling |
+
+### Planned after approval (not yet installed)
 
 | Package | Purpose | Necessary? |
 |---|---|---|
-| `spatie/laravel-permission` | Admin roles and permissions | Yes – RBAC is a core requirement |
-| `intervention/image` | Resize/optimize uploads | Yes – performance and consistent product images |
-| `razorpay/razorpay` | Checkout and webhook verification | Yes – payments |
-| `barryvdh/laravel-dompdf` | Invoices / packing slips | Yes – order operations |
-| `maatwebsite/excel` | CSV/XLSX report export | Yes – admin reports |
-| `laravel/pint` (dev) | Code style | Optional but cheap |
-| `phpunit/phpunit` (dev) | Automated tests | Yes |
+| `intervention/image` | Resize/optimize uploads | Yes |
+| `razorpay/razorpay` | Checkout and webhook verification | Yes |
+| `barryvdh/laravel-dompdf` | Invoices / packing slips | Yes |
+| `maatwebsite/excel` | CSV/XLSX report export | Yes |
 
 Packages we will **not** add without a later owner request: Spatie Media Library, Scout/Meilisearch, Horizon, Passport, Socialite, Google Maps SDK (address autocomplete can be Phase 14 if a billed API key is approved).
+
+### Frontend packages (`package.json`)
+
+Present: `bootstrap` ^5.3.9, `alpinejs` ^3.17.6, `@popperjs/core`, Vite 7, `laravel-vite-plugin`.
+
+**Known inconsistency (Phase 1 fix):** `vite.config.js` and `resources/css/app.css` still reference Tailwind (`@tailwindcss/vite`), but Tailwind is not in `package.json` / `node_modules`. Switch assets to Bootstrap 5 + brand CSS variables without reinstalling Laravel.
 
 ---
 
 ## 4. Authentication model
 
-- Table `customers` (or `users` with `type`) for storefront shoppers
-- Table `admins` separate from customers
-- Email verification, password reset, guest checkout
+- Table `users` for storefront customers (Laravel conventions)
+- Table `admins` separate for staff
+- Email verification, password reset, guest checkout (guest checkout recommended; confirm in PENDING_TASKS)
 - Admin login on `/admin/login`, storefront on `/login` and `/register`
-- Rate limiting on login, checkout, and webhooks
+- Rate limiting on login/register already wired in `AppServiceProvider`
+- Middleware: `user.active`, `admin.active`, Spatie `role` / `permission`
 
-**Preferred schema:** `users` for customers (Laravel conventions + tests) and `admins` for staff. Permissions attach only to admins.
+Permissions attach only to admins (`guard_name = admin`).
 
 ---
 
@@ -91,7 +98,7 @@ Packages we will **not** add without a later owner request: Spatie Media Library
 - Exchange rates exist as a helper (“suggest price”) only.
 - Session/cookie holds destination country and display currency.
 - Orders snapshot: country, currency code, symbol, unit prices, tax, shipping, coupon, exchange rate used (if any).
-- Country landing URLs for SEO, e.g. `/send-rakhi-to-india`. Catalogue can stay on shared paths with country context, with canonical tags pointing to the country-aware URL.
+- Country landing URLs for SEO, e.g. `/send-rakhi-to-india`.
 - `hreflang` ready via country pages; language remains English in v1.
 
 ---
@@ -107,7 +114,7 @@ Packages we will **not** add without a later owner request: Spatie Media Library
 
 ## 7. Email, queues, scheduler
 
-- `QUEUE_CONNECTION=database`
+- `QUEUE_CONNECTION=database` (already in `.env.example`)
 - Mailables + notifications queued
 - Notification channel interface: `mail` and `database` now; `sms` / `whatsapp` stubs later
 - Email templates editable in admin (Blade-safe placeholders)
@@ -116,29 +123,27 @@ Packages we will **not** add without a later owner request: Spatie Media Library
 
 ---
 
-## 8. Folder structure (after Laravel install)
+## 8. Folder structure (current + planned)
 
 ```
 rakhikidukan/
   app/
-    Http/Controllers/Storefront/
-    Http/Controllers/Admin/
+    Http/Controllers/Storefront/   (auth + home present)
+    Http/Controllers/Admin/        (auth + dashboard present)
     Http/Requests/
-    Http/Middleware/
-    Models/
-    Policies/
-    Services/          Cart, Pricing, Shipping, Inventory, Checkout, Seo
-    Notifications/
-    Jobs/
-    Mail/
-  database/migrations/
-  database/seeders/
-  resources/views/storefront/
-  resources/views/admin/
-  resources/views/emails/
-  public/  (web root on cPanel)
-  branding/originals/  (owner assets; do not restyle)
-  docs are repo-root markdown files listed in PROJECT_DOCUMENTATION.md
+    Http/Middleware/               (active user/admin)
+    Models/                        (User, Admin)
+    Policies/                      (planned)
+    Services/                      (planned: Cart, Pricing, Shipping, Inventory, Checkout, Seo)
+    Notifications/ Jobs/ Mail/     (planned)
+  database/migrations/             (users/cache/jobs + permission + admins + customer fields)
+  database/seeders/                (RolePermissionSeeder present; DatabaseSeeder still sample)
+  resources/views/storefront/      (MISSING – controllers already reference them)
+  resources/views/admin/           (MISSING)
+  resources/views/emails/          (planned)
+  public/                          (web root; branding copies present)
+  branding/originals/              (owner assets; do not restyle)
+  *.md                             (nine core project docs at repo root)
 ```
 
 ---
@@ -146,11 +151,13 @@ rakhikidukan/
 ## 9. Design system (storefront)
 
 - Bootstrap 5 grid
-- CSS variables for brand colours
+- CSS variables for brand colours (`#8B0015`, `#F59E0B`, `#FFF8ED`, `#30201A`, `#FFFFFF`)
 - Header: announcement + utility bar (country, currency, account, wishlist, cart) + logo + search + mega menu
-- Cream page background, white cards, maroon header/footer, orange CTAs
+- Cream page background, white content surfaces, maroon header/footer, orange CTAs
 - Mobile off-canvas menu
-- Admin: light sidebar, cards, tables, badges – original theme, not cloned from another product
+- Admin: light sidebar, tables, badges – original theme
+
+Brand display name everywhere: **Rakhi Ki Dukan**.
 
 ---
 

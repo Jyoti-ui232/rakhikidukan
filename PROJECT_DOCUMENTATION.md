@@ -1,10 +1,11 @@
-# RakhiKiDukan – Project Documentation
+# Rakhi Ki Dukan – Project Documentation
 
-**Project:** RakhiKiDukan  
+**Project:** Rakhi Ki Dukan  
 **Type:** International gifting e-commerce platform  
-**Status:** Phase 0 complete – awaiting owner approval before Laravel installation  
+**Status:** Phase 0 complete – awaiting owner approval before Phase 1 implementation  
 **Date:** 7 December 2026  
-**Local path:** `C:\xampp\htdocs\rakhikidukan`
+**Repository:** https://github.com/Jyoti-ui232/rakhikidukan  
+**Local path (inspected on this machine):** `C:\xampp\htdocs\rakhikidukan`
 
 This is an independent project. GiftBloom and Devbhoomi Naturals must not be copied, reused, or modified.
 
@@ -12,7 +13,7 @@ This is an independent project. GiftBloom and Devbhoomi Naturals must not be cop
 
 ## 1. Purpose
 
-RakhiKiDukan is a production-ready Laravel store for sending rakhi and gifts internationally. The customer storefront should follow the shopping experience of [rakhi.com](https://www.rakhi.com/) (layout, navigation, discovery, cart, checkout, country shopping) without copying their code, trademarks, copyrighted copy, or product images.
+Rakhi Ki Dukan is a production-ready Laravel store for sending rakhi and gifts internationally. The customer storefront should follow the shopping experience of [rakhi.com](https://www.rakhi.com/) (layout, navigation, discovery, cart, checkout, country shopping) without copying their code, trademarks, copyrighted copy, or product images.
 
 The admin panel must give non-technical staff full control of catalogue, country prices, inventory, orders, CMS, SEO, shipping, payments, and notifications.
 
@@ -20,8 +21,9 @@ The admin panel must give non-technical staff full control of catalogue, country
 
 | Item | Decision |
 |---|---|
-| Name | RakhiKiDukan |
-| Framework | Laravel (version: see TECHNICAL_DECISIONS.md) |
+| Official name | **Rakhi Ki Dukan** (exact; spaces required in content/docs/branding) |
+| Framework | **Laravel 12** (installed: 12.75.0) — not Laravel 13 |
+| PHP | **8.2 / 8.2.12** (XAMPP local + cPanel target) |
 | Database | MySQL / MariaDB |
 | Frontend | Blade, Bootstrap 5, custom CSS, JavaScript, Alpine.js |
 | Inventory | Single warehouse |
@@ -43,12 +45,13 @@ Official colours:
 | Dark Brown | `#30201A` | Headings and body text |
 | Pure White | `#FFFFFF` | Cards and content surfaces |
 
-Supplied assets (JPEG, as provided in Cursor):
+Supplied assets (JPEG, preserved unmodified):
 
 - `branding/originals/logo-rakhikidukan.jpg` – wordmark with rakhi motif
 - `branding/originals/favicon-rakhikidukan.jpg` – app-icon “R” with rakhi
+- Public copies: `public/images/branding/logo.jpg`, `public/images/branding/favicon.jpg` (same file hashes as originals)
 
-These files are stored exactly as supplied. PNG/ICO/SVG versions were not provided. Implementation will use the supplied files; a lossless PNG/ICO conversion for transparency and favicon use should only happen after owner confirmation.
+PNG/ICO/SVG versions were not provided. Implementation will use the supplied files; lossless PNG/ICO conversion for transparency and favicon use should only happen after owner confirmation.
 
 ## 4. Reference study (rakhi.com)
 
@@ -59,11 +62,11 @@ Rakhi.com is a BigCommerce store focused on rakhi and festival gifts, with desti
 - Announcement bar
 - Logo, search (history + popular searches), account, wishlist, cart
 - Country / destination shopping (India, Australia, USA, Canada, New Zealand, UK, UAE, South Africa, plus more in content)
-- Currency selector (`setCurrencyId` on the reference; ours will be admin-managed)
+- Currency selector (admin-managed)
 - Mega-style category navigation: rakhi types, combos, relations, gifts by recipient/relationship, festival collections
 - Homepage: hero/carousel, country shortcuts, recently viewed, blog teasers, trust/why-choose, SEO copy
-- Category / country landing pages (`/rakhi-to-india/`, `/rakhi/`, festival pages)
-- Product listing with filters (best seller, set size, relation, material)
+- Category / country landing pages
+- Product listing with filters
 - Product detail: gallery, price, add to cart, gift message
 - Cart, coupons, checkout (guest or account)
 - Customer account: orders, tracking, addresses, wishlist
@@ -73,7 +76,7 @@ Rakhi.com is a BigCommerce store focused on rakhi and festival gifts, with desti
 
 **Differences we will implement on purpose (owner requirements):**
 
-- Individual country prices (rakhi.com charges in AUD; bank conversion handles the rest)
+- Individual country prices
 - Razorpay + COD instead of PayPal / Apple Pay / Google Pay initially
 - Dynamic admin-managed countries/currencies (not a hardcoded list)
 - Single warehouse inventory with stock ledger
@@ -83,17 +86,17 @@ Rakhi.com is a BigCommerce store focused on rakhi and festival gifts, with desti
 
 ## 5. Architecture summary
 
-Standard Laravel MVC:
+Standard Laravel MVC (already scaffolded in-repo for dual auth):
 
 - `app/Http/Controllers` – storefront and admin
 - `app/Http/Requests` – validation
-- `app/Models` – Eloquent
-- `app/Services` – pricing, cart, shipping, inventory, payments
-- `app/Policies` – admin RBAC
+- `app/Models` – Eloquent (`User`, `Admin`)
+- `app/Services` – pricing, cart, shipping, inventory, payments (planned)
 - Dual auth guards: `web` (customers) and `admin`
-- Blade layouts: storefront + admin
+- Blade layouts: storefront + admin (views mostly not created yet)
 - Queue: `database` driver (cPanel-friendly)
 - Scheduler: one cPanel cron `* * * * * php artisan schedule:run`
+- RBAC: `spatie/laravel-permission` (installed)
 
 International context is session + cookie (`country_id`, `currency_id`) plus crawlable country landing pages. Filter/currency query strings are `noindex` where they would duplicate content.
 
@@ -109,21 +112,36 @@ International context is session + cookie (`country_id`, `currency_id`) plus cra
 8. `SEO_IMPLEMENTATION.md`
 9. `ADMIN_MODULES.md`
 
-## 7. Local environment (inspected 7 Dec 2026)
+Related inventory (not one of the nine core docs): `STOREFRONT_INVENTORY.md`
 
-| Tool | Found |
+Owner-facing Phase 0 report (Project store): `docs/phase-0-technical-report.md`
+
+## 7. Local environment (inspected on this connected machine – 7 Dec 2026)
+
+| Tool | Found on this machine |
 |---|---|
-| PHP | 8.2.12 (XAMPP, `C:\xampp\php\php.exe`) |
+| PHP | **8.2.12** (XAMPP, CLI confirmed) |
 | Composer | 2.10.3 |
-| Node.js | v24.21.0 |
+| Node.js | v24.22.3 |
 | npm | 11.19.0 |
-| Apache | 2.4.58 (not running at inspection) |
-| MariaDB | 10.4.32 (`C:\xampp\mysql\bin`) – **not running** at inspection |
-| Git | 2.56.0 |
-| PHP extensions loaded | bcmath, ctype, curl, dom, fileinfo, gd, json, mbstring, openssl, pdo_mysql, tokenizer, xml, zip, exif |
-| PHP `intl` | DLL present, **disabled** in `php.ini` |
-| OPcache | DLL present, **disabled** |
+| Apache | 2.4.58 – **running** (`httpd` processes observed) |
+| MariaDB | 10.4.32 – **running** (`mysqld` observed); DB `rakhikidukan` exists with **0 tables** |
+| Git | 2.56.0.windows.1 |
+| Laravel | **12.75.0** (`php artisan about`) |
+| Spatie Permission | 6.25.0 |
+| PHP extensions loaded | gd, intl, pdo_mysql (and standard Laravel set) |
+| PHP `intl` | **enabled** in `php.ini` (`extension=intl`) |
 
-## 8. Rule for next work
+**Owner-stated (not inferred):** production cPanel PHP **8.2**; stay on Laravel **12**.
 
-Do not install Laravel or create the database until the owner approves the Phase 0 technical foundation and answers the open questions in `PENDING_TASKS.md`.
+## 8. Current codebase snapshot (do not reinstall)
+
+Laravel **is already installed**. Do **not** run `composer create-project` or overwrite the app.
+
+Present: dual-auth controllers/routes/middleware, `admins` + customer field migrations, Spatie permission migration + `RolePermissionSeeder`, Bootstrap 5 + Alpine in `package.json`, branding originals.
+
+Gaps: migrations not applied (0 tables); storefront/admin Blade views mostly missing (only default `welcome.blade.php`); `vite.config.js` still references Tailwind while `package.json` has Bootstrap; `APP_NAME` currently `RakhiKiDukan` (should become **Rakhi Ki Dukan** after approval); default Laravel `README.md` still present.
+
+## 9. Rule for next work
+
+Stop after Phase 0. Wait for owner approval of this foundation and answers in `PENDING_TASKS.md` before Phase 1 implementation work.

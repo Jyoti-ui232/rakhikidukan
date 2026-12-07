@@ -1,24 +1,24 @@
-# Deployment Guide
+# Deployment Guide – Rakhi Ki Dukan
 
 **Do not deploy to live hosting without explicit owner approval.**
 
-Local first. Production is expected to be cPanel.
+Local first. Production is expected to be cPanel with **PHP 8.2** and **Laravel 12**.
 
 ---
 
-## Local (XAMPP)
+## Local (XAMPP) – inspected on this machine 7 Dec 2026
 
-1. Start Apache and MySQL from the XAMPP Control Panel.  
-   At Phase 0 inspection both were **stopped**. MariaDB 10.4.32 is installed at `C:\xampp\mysql`.
-2. Enable `extension=intl` in `C:\xampp\php\php.ini` (DLL already present). Restart Apache.
-3. Create database `rakhikidukan` in phpMyAdmin (utf8mb4) **after owner approval**.
-4. Laravel `public` directory should be the document root, or use an Apache alias:
-   - Dev URL target: `http://localhost/rakhikidukan/public`
-5. Copy `.env.example` to `.env`. Never commit `.env`.
-6. `php artisan key:generate`
-7. `php artisan migrate` (local only, after approval)
-8. Queue worker (local): `php artisan queue:work --tries=3`
-9. Scheduler (local): `php artisan schedule:work` or Windows Task Scheduler equivalent
+1. Apache 2.4.58 and MariaDB 10.4.32 were **running** during Phase 0 re-inspection (`httpd`, `mysqld`).
+2. PHP **8.2.12**; `extension=intl` is enabled in `C:\xampp\php\php.ini`.
+3. Database `rakhikidukan` already exists (utf8mb4 expected). Tables: **none yet** — run migrations only after owner approval.
+4. Laravel `public` directory is the document root / alias target:
+   - Dev URL: `http://localhost/rakhikidukan/public`
+5. `.env` exists locally (never commit). Copy from `.env.example` on fresh machines.
+6. After approval: `php artisan key:generate` (if needed), `php artisan migrate`, `php artisan db:seed`
+7. Queue worker (local): `php artisan queue:work --tries=3`
+8. Scheduler (local): `php artisan schedule:work` or Windows Task Scheduler equivalent
+9. Assets: after Bootstrap/Vite fix, `npm install` && `npm run build`
+10. `php artisan storage:link` (currently not linked)
 
 ## cPanel (when approved)
 
@@ -31,16 +31,16 @@ Typical layout:
 
 Alternatively keep the app in `public_html` and point the domain document root to `public`.
 
-Requirements to confirm with the host:
+Requirements (owner-aligned):
 
-- PHP 8.2+ (8.3+ if Laravel 13 is chosen)
+- **PHP 8.2** (Laravel 12 — not Laravel 13)
 - Extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo_mysql, tokenizer, xml, bcmath, gd, zip, intl
-- Composer 2 via SSH, or deploy `vendor/` from CI
+- Composer 2 via SSH, or deploy `vendor/` from a trusted build
 - Writable `storage/` and `bootstrap/cache/`
 - Cron: `* * * * * php /home/USER/laravel-app/artisan schedule:run`
 - Queue: `queue:work` via Supervisord if available; otherwise a cron every minute: `php artisan queue:work --stop-when-empty --tries=3`
 
-PHP `post_max_size` / `upload_max_filesize` should be at least 16–32M for product images. Local php.ini currently has `upload_max_filesize=45M` and `post_max_size=40M` (post should be ≥ upload; this mismatch should be fixed locally).
+PHP `post_max_size` / `upload_max_filesize` should be at least 16–32M for product images.
 
 ## Secrets
 
@@ -59,3 +59,4 @@ Daily DB dump + `storage/app` (images). Document restore steps before go-live (P
 - `APP_ENV=production`
 - HTTPS
 - Razorpay live keys only on live
+- Brand display name **Rakhi Ki Dukan**
