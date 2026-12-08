@@ -2,45 +2,50 @@
 
 Original Blade implementation inspired by rakhi.com information architecture. Content and images will be admin-managed / owner-supplied. Brand name everywhere: **Rakhi Ki Dukan**.
 
-**Current code:** `HomeController` and customer auth controllers exist; views `storefront.home`, `storefront.auth.*`, etc. are **not created yet** (only default `welcome.blade.php` remains).
+**Current code:** Announcement, header, mega menu, mobile offcanvas, and footer are live. Country/currency selector is DB-backed. Mega menu and footer link to catalogue, categories, and country landings. Homepage sections, product listing, search, wishlist, recently viewed, country landings, product detail (add to cart), cart, checkout, account (profile/addresses/orders), and Razorpay pay/verify are live with demo seed data. Live Razorpay keys still needed for real charges.
 
 ## Global chrome
 
-- Announcement bar (admin)
-- Header: logo (supplied), country selector, currency selector, search with suggestions, login/account, wishlist, cart count
-- Mega menu: categories, rakhi types, combos, relations, gifts, country destinations, festivals
+- Announcement bar (config; Phase 9 CMS later)
+- Header: logo (supplied), country selector, currency selector, search with suggestions, login/account, wishlist (count badge), cart
+- Mega menu: category groups with live category links + All gifts
 - Mobile off-canvas nav
-- Footer: category groups, country links, policies, contact, social, newsletter
-- Promo popup (optional, admin)
-- Country/currency persistence across pages
+- Footer: shop links, account, help, newsletter form, social when configured
+- Country/currency persistence across pages (session)
+- Wishlist and recently viewed persistence (session until account sync)
 
 ## Pages
 
-| Route name (planned) | Page | Notes |
+| Route name | Page | Status |
 |---|---|---|
-| home | Homepage | Dynamic sections |
-| categories.show | Category / listing | Filters, sort, pagination |
-| products.show | Product detail | Gallery zoom, variants, country price, gift message, wrap, reviews, related |
-| search | Search results | Empty state |
-| cart | Cart | Qty, coupon, summary |
-| checkout | Checkout | Customer + recipient, addresses, shipping, payment |
-| checkout.success | Order confirmation | |
-| login / register / password | Auth | Email verification (controllers present) |
-| account.* | Account dashboard, profile, addresses, orders, tracking, cancel/return, wishlist, reviews |
-| country.landing | Send rakhi to {country} | SEO landing |
-| festivals.show | Festival collection | |
-| blog.index / show | Blog | |
-| pages.show | CMS (about, FAQ, shipping, timeline, contact, policies) |
-| wishlist | Wishlist | |
-| 404 | Not found | |
+| home | Homepage | Live – banners, categories, product rails, recently viewed, festivals, newsletter |
+| catalogue.index | All gifts listing | Live – filter, sort, pagination, price/gift-wrap refinements |
+| categories.show | Category listing | Live |
+| products.show | Product detail | Live – gallery, price, related, wishlist toggle, recently viewed |
+| search | Search results | Live – suggestions, filters, relevance sort, no-results page |
+| search.suggestions | Search suggestions JSON | Live |
+| cart | Cart | Live – add/update/remove, coupon stub, country prices |
+| cart.store / items.* / coupon.* | Cart mutations | Live |
+| wishlist | Wishlist | Live – session add/remove/list |
+| wishlist.store / toggle / destroy | Wishlist mutations | Live |
+| newsletter.store | Newsletter subscribe | Live UI + DB row |
+| checkout / checkout.store / checkout.confirmation | Checkout | Live – guest or account; COD India or Razorpay online |
+| checkout.pay / checkout.pay.verify | Online payment | Live – Razorpay Checkout.js + server signature verify |
+| webhooks.razorpay | Razorpay webhooks | Live – signature + duplicate protection |
+| login / register / password | Auth | Live |
+| account.dashboard / profile.* / addresses.* / orders.* | Account | Live – profile, addresses, order history + tracking |
+| countries.landing | Send rakhi to {country} | Live – `/send-rakhi-to-{slug}` sets context + lists available gifts |
+| festivals.show | Festival collection | Uses category pages for now |
+| blog.index / show | Blog | Not built |
+| pages.show | CMS pages | Not built |
 
-## Homepage section types (admin)
+## Homepage section types
 
-hero_banner, featured_categories, featured_products, bestsellers, new_arrivals, trending, popular_gifts, festival_collection, occasion_collection, country_promo, testimonials, blog, newsletter, custom_html, recently_viewed (session-based, not always CMS)
+hero banners, featured_categories, bestsellers, trending, new_arrivals, recently_viewed, festival_collection, occasion_collection, featured promos, newsletter. Admin-managed homepage sections remain Phase 9.
 
 ## Listing filters (v1)
 
-Category, price range (country currency), availability, sort (newest, price, popular), pagination.
+Category, sort (newest, price asc/desc, popular, relevance when searching), search query, min/max price, gift wrap available, pagination.
 
 ## Checkout fields (v1)
 

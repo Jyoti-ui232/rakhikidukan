@@ -34,9 +34,12 @@ class RolePermissionSeeder extends Seeder
             'payments',
             'reports',
             'roles',
+            'admins',
+            'activity',
             'settings',
             'emails',
             'reviews',
+            'enquiries',
             'redirects',
         ];
 
@@ -112,6 +115,8 @@ class RolePermissionSeeder extends Seeder
             'festivals.update',
             'reviews.view',
             'reviews.update',
+            'enquiries.view',
+            'enquiries.update',
         ]);
     }
 }

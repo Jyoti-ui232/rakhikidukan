@@ -42,7 +42,8 @@ PHP 8.2 security support ends **31 December 2026**. That is an operational note 
 | Queue | `database` | Works on shared cPanel without Redis |
 | Cache | `database` (current `.env`) / `file` fallback | Redis later if hosting allows |
 | Mail | Laravel Mail + SMTP settings in DB/encrypted config | No hardcoded credentials |
-| Search (v1) | MySQL FULLTEXT + indexed name/sku | Avoid Meilisearch/Algolia cost |
+| Search (v1) | LIKE on name/sku/description + category match; relevance ordering; JSON suggestions | Avoid Meilisearch/Algolia cost; FULLTEXT optional later |
+| Wishlist / recently viewed (Phase 4) | Session product id lists | Works for guests before account sync; DB tables later |
 
 **Explicitly not used in v1:** Livewire, Inertia, Vue, React, Filament, Nova, Redis, Elasticsearch, WhatsApp/SMS paid APIs.
 
@@ -59,12 +60,17 @@ PHP 8.2 security support ends **31 December 2026**. That is an operational note 
 | `spatie/laravel-permission` ^6.25 | Admin RBAC |
 | Dev: pint, sail, pail, phpunit, faker, mockery, collision | Tooling |
 
+### Installed in Phase 7
+
+| Package | Purpose |
+|---|---|
+| `razorpay/razorpay` ^2.9 | Checkout order create, payment + webhook signature verification |
+
 ### Planned after approval (not yet installed)
 
 | Package | Purpose | Necessary? |
 |---|---|---|
 | `intervention/image` | Resize/optimize uploads | Yes |
-| `razorpay/razorpay` | Checkout and webhook verification | Yes |
 | `barryvdh/laravel-dompdf` | Invoices / packing slips | Yes |
 | `maatwebsite/excel` | CSV/XLSX report export | Yes |
 
@@ -74,7 +80,7 @@ Packages we will **not** add without a later owner request: Spatie Media Library
 
 Present: `bootstrap` ^5.3.9, `alpinejs` ^3.17.6, `@popperjs/core`, Vite 7, `laravel-vite-plugin`.
 
-**Known inconsistency (Phase 1 fix):** `vite.config.js` and `resources/css/app.css` still reference Tailwind (`@tailwindcss/vite`), but Tailwind is not in `package.json` / `node_modules`. Switch assets to Bootstrap 5 + brand CSS variables without reinstalling Laravel.
+**Done in Phase 1:** `vite.config.js` no longer loads Tailwind. `resources/css/app.css` imports Bootstrap 5.3 and sets brand colours `#8B0015`, `#F59E0B`, `#FFF8ED`, `#30201A`, and `#FFFFFF`. The unused Laravel `welcome.blade.php` still contains its original Tailwind markup and is not routed.
 
 ---
 
@@ -96,7 +102,8 @@ Permissions attach only to admins (`guard_name = admin`).
 - Countries, currencies, taxes, shipping, payment methods, and product availability are all admin tables.
 - `product_country_prices` stores the selling price and optional sale price **per country**. No silent overwrite from exchange rates.
 - Exchange rates exist as a helper (“suggest price”) only.
-- Session/cookie holds destination country and display currency.
+- Phase 1 defaults live in `config/commerce.php`: India (`IN`), INR, guest checkout enabled, COD country list `['IN']`. Phase 5 adds admin-ready country/currency tables; storefront reads active rows (config fallback if empty). Full admin CRUD UI waits for Phase 8–9.
+- Session holds destination country (`storefront.country_iso2`) and display currency (`storefront.currency_code`).
 - Orders snapshot: country, currency code, symbol, unit prices, tax, shipping, coupon, exchange rate used (if any).
 - Country landing URLs for SEO, e.g. `/send-rakhi-to-india`.
 - `hreflang` ready via country pages; language remains English in v1.
@@ -158,6 +165,8 @@ rakhikidukan/
 - Admin: light sidebar, tables, badges – original theme
 
 Brand display name everywhere: **Rakhi Ki Dukan**.
+
+Phase 2 chrome reads `config/storefront.php` for the announcement and menu labels, and `StorefrontContext` for the country and currency list. Phase 5 loads that list from active `countries` / `currencies` rows. Phase 3 menu children link to category slugs; interim `product_prices` remain, while selling prices resolve from `product_country_prices` with `product_country_availability`. Phase 4 discovery adds session wishlist and recently viewed plus search suggestions under `config/storefront.php` `discovery`. Exchange rates feed `ExchangeRateSuggester` only (never overwrite manual prices).
 
 ---
 

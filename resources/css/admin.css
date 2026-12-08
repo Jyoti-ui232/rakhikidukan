@@ -1,0 +1,207 @@
+.rkd-admin-body {
+    background: #f6efe4;
+    color: #30201a;
+}
+
+.rkd-admin-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.rkd-admin-sidebar {
+    width: 17.5rem;
+    flex: 0 0 17.5rem;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #8b0015;
+    color: #fff;
+}
+
+.rkd-admin-brand {
+    padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.rkd-admin-brand .rkd-logo {
+    max-width: 9.5rem;
+    height: auto;
+    background: #fff;
+    border-radius: 0.5rem;
+    padding: 0.25rem;
+}
+
+.rkd-admin-brand-kicker {
+    margin: 0.65rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f59e0b;
+}
+
+.rkd-admin-nav {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 0.5rem 0.85rem 1rem;
+}
+
+.rkd-admin-section {
+    margin: 1rem 0.35rem 0.35rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 248, 237, 0.62);
+}
+
+.rkd-admin-link {
+    display: block;
+    color: #fff8ed;
+    text-decoration: none;
+    border-radius: 0.65rem;
+    padding: 0.45rem 0.75rem;
+    margin-bottom: 0.15rem;
+    font-weight: 600;
+}
+
+.rkd-admin-link:hover,
+.rkd-admin-link:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.rkd-admin-link.is-active {
+    background: #fff8ed;
+    color: #8b0015;
+}
+
+.rkd-admin-sidebar-foot {
+    padding: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.rkd-admin-user {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.rkd-admin-avatar {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #f59e0b;
+    color: #30201a;
+    font-weight: 700;
+}
+
+.rkd-admin-user-name,
+.rkd-admin-user-role {
+    display: block;
+}
+
+.rkd-admin-user-name {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.rkd-admin-user-role {
+    font-size: 0.75rem;
+    color: rgba(255, 248, 237, 0.75);
+}
+
+.rkd-admin-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.rkd-admin-topbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.5rem;
+    background: #fff;
+    border-bottom: 1px solid rgba(48, 32, 26, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.rkd-admin-top-title {
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 700;
+}
+
+.rkd-admin-top-meta {
+    margin-left: auto;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.rkd-admin-menu {
+    display: none;
+    border: 1px solid rgba(139, 0, 21, 0.3);
+    background: #fff8ed;
+    color: #8b0015;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+}
+
+.rkd-admin-content {
+    padding: 1.5rem 1.5rem 3rem;
+}
+
+.rkd-admin-content .rkd-surface {
+    box-shadow: 0 10px 30px rgba(48, 32, 26, 0.05);
+}
+
+.rkd-admin-content .table thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #6b5348;
+    border-bottom-color: rgba(139, 0, 21, 0.15);
+}
+
+.rkd-admin-content .form-label {
+    font-weight: 600;
+}
+
+.rkd-admin-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(48, 32, 26, 0.45);
+    z-index: 30;
+}
+
+@media (max-width: 991.98px) {
+    .rkd-admin-menu {
+        display: inline-flex;
+    }
+
+    .rkd-admin-sidebar {
+        position: fixed;
+        z-index: 40;
+        transform: translateX(-105%);
+        transition: transform 0.2s ease;
+    }
+
+    .rkd-admin-sidebar.is-open {
+        transform: none;
+    }
+
+    .rkd-admin-content,
+    .rkd-admin-topbar {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}

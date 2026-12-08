@@ -18,7 +18,7 @@ Brand display name in titles/OG defaults: **Rakhi Ki Dukan**.
 | Festival | `/festival/{slug}` |
 | Blog | `/blog`, `/blog/{slug}` |
 | CMS page | `/{slug}` (reserved list to avoid clashes) |
-| Cart/checkout/account | noindex |
+| Cart/checkout/account | noindex. Search results, filtered catalogue URLs, wishlist, and cart stay `noindex` / `noindex,follow`. Suggestions JSON is not indexed. |
 | Admin | `/admin/*` blocked in robots |
 
 Country and currency for shopping context: cookie/session. Optional `?country=` used only to set context and redirect to a clean URL.

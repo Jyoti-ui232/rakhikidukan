@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Storefront\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\RegisterRequest;
 use App\Models\User;
+use App\Services\Commerce\CartManager;
+use App\Services\Storefront\WishlistStore;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +31,10 @@ class RegisterController extends Controller
 
         event(new Registered($user));
         Auth::guard('web')->login($user);
+
+        $guestCartToken = $request->session()->get(CartManager::SESSION_TOKEN_KEY);
+        app(CartManager::class)->mergeGuestCartIntoUser($user, is_string($guestCartToken) ? $guestCartToken : null);
+        app(WishlistStore::class)->mergeGuestIntoUser($user);
 
         return redirect()->route('verification.notice');
     }

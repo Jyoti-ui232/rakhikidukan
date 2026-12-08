@@ -1,43 +1,59 @@
 # Pending Tasks – Rakhi Ki Dukan
 
-## Blockers (must resolve before Phase 1 implementation)
+## Resolved in Phase 1
 
-1. **Owner approval** of Phase 0 architecture (Laravel 12, packages, schema, URL plan, report).
-2. **Confirm continue on existing Laravel 12 app** — do not create a second project; finish scaffolding in place.
-3. **cPanel PHP** — owner stated **8.2**; reconfirm hosting plan still PHP 8.2 (no Laravel 13).
-4. **Official logo/favicon format:** supplied files are JPEG. Confirm we may use these JPEGs as-is, or provide PNG (logo, transparent) and ICO/PNG 32×32 (favicon).
-5. **Default destination country and default currency** for first-time visitors.
-6. **Public domain** for SEO/canonical planning (placeholder until known).
-7. **Razorpay** test key availability (can stub until keys exist; live keys never in git).
-8. **SMTP** provider for local mail testing (log driver acceptable in local — already configured).
-9. **Display name in app config:** change `APP_NAME` from `RakhiKiDukan` to **Rakhi Ki Dukan** after approval (`.env` / `.env.example`).
+- Continued on the existing Laravel 12 app. No second project.
+- Local migrations applied to empty `rakhikidukan`. Roles, permissions, and Super Admin seeded.
+- Bootstrap 5.3 and brand colours are wired. Auth views exist. `APP_NAME` is **Rakhi Ki Dukan**.
+- Default country **India**, currency **INR**, guest checkout **enabled**, COD **India only** (`config/commerce.php`). Checkout and payment screens are not built yet.
 
-## Resolved / observed on this machine (not blockers)
+## Resolved in Phase 2
 
-- MySQL and Apache **are running** (as of Phase 0 re-inspection).
-- PHP `intl` **is enabled**.
-- Database `rakhikidukan` exists (root / empty password as in `.env`); **0 tables** until migrations run after approval.
-- Laravel 12.75.0 already installed.
+Storefront announcement, header, mega menu, mobile menu, and footer are on the existing pages. Country/currency controls use the available list only. Logo and favicon were not changed.
 
-## Open product questions
+## Resolved in Phase 3
 
-- Guest checkout: recommended **yes** (rakhi.com supports it). Confirm.
-- Google Maps address autocomplete: rakhi.com uses it; this is a paid API. Recommend **manual address forms in v1**.
-- COD countries: which countries allow COD at launch?
-- Gift wrapping fee: flat, per item, or per country?
-- Same-day / scheduled delivery: enable from day one or Phase 14?
-- Legal pages copy (privacy, terms, shipping, refunds): owner to supply original text.
+Homepage sections, catalogue listing (filter/sort/search/pagination), product detail pages with gallery, additive catalogue tables + demo seeder, newsletter subscribe UI. Search returns real product matches.
 
-## After approval – Phase 1 (on existing app)
+## Resolved in Phase 4
 
-- Do **not** run `composer create-project`
-- Run migrations + seed roles/permissions + super admin
-- Fix Vite/CSS: remove Tailwind leftovers; wire Bootstrap 5 + brand CSS variables
-- Create missing Blade views referenced by existing controllers (`storefront.*`, `admin.*`)
-- Set `APP_NAME="Rakhi Ki Dukan"`
-- `php artisan storage:link`
-- Feature tests for customer/admin login
+Search suggestions, richer filters/sort (including relevance and price range), dedicated no-results page, working session wishlist (add/remove/list), and recently viewed products. Cart still explains that purchase is not open.
+
+## Still open
+
+1. **cPanel PHP** — confirm the host is PHP 8.2 before any deploy. Do not deploy yet.
+2. **Logo/favicon format:** JPEGs are in use as supplied. PNG/ICO only if the owner sends them.
+3. **Public domain** for canonical URLs.
+4. **Razorpay** test/live keys — package + flow installed; set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` in `.env` for live payment testing.
+5. **SMTP** — local mail still uses the log driver (order/payment mailables scaffolded).
+6. Google Maps autocomplete: still deferred. Manual addresses in a later phase.
+7. Gift wrapping fee and same-day delivery: still unanswered.
+8. Legal page copy: owner to supply original text.
+
+## Resolved in Phase 5
+
+Countries, currencies, exchange rates (suggestion only), manual country prices, country availability, DB-backed context selector, and country landings. Full admin CRUD UI waits for Phase 8–9.
+
+## Resolved in Phase 6
+
+Guest + logged-in carts, stock checks, server-side totals, checkout with country/currency/price snapshots, coupon stub, explicit 0.00 shipping/tax/gift-wrap placeholders until admin rates exist.
+
+## Resolved in Phase 7
+
+Account profile + addresses, order history/details/tracking UI, Razorpay server order + signature verify + webhook duplicate protection, COD India / online awaiting payment otherwise, order/payment mail scaffolding. Live gateway testing waits on keys in `.env`.
+
+## Resolved in Phase 8
+
+Admin foundation: real DB dashboard stats, admin user CRUD + roles, profile/password, activity logs, Spatie-protected routes. Additive `activity_logs` migration.
+
+## Resolved in Phase 9
+
+Admin catalogue: categories/products CRUD with images/SKU/SEO, variants + attributes, countries/currencies, manual country prices/availability. `ExchangeRateSuggester` never overwrites prices. Secure uploads under `public/images/uploads`.
+
+## Next, only when asked: Phase 10
+
+Inventory (warehouse, stock ledger). Do not start from leftover Phase 9 work.
 
 ## Later (not forgotten)
 
-Phases 2–16 as listed in `DEVELOPMENT_PROGRESS.md`. Advanced: gift cards, loyalty, referrals, wallet, analytics, WhatsApp/SMS.
+Phases 8–16 as listed in `DEVELOPMENT_PROGRESS.md`. Advanced: gift cards, loyalty, referrals, wallet, analytics, WhatsApp/SMS.

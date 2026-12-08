@@ -2,8 +2,8 @@
 
 **Project:** Rakhi Ki Dukan  
 **Type:** International gifting e-commerce platform  
-**Status:** Phase 0 complete – awaiting owner approval before Phase 1 implementation  
-**Date:** 7 December 2026  
+**Status:** Phase 7 complete locally. Phase 8 has not started.  
+**Date:** 8 December 2026  
 **Repository:** https://github.com/Jyoti-ui232/rakhikidukan  
 **Local path (inspected on this machine):** `C:\xampp\htdocs\rakhikidukan`
 
@@ -122,10 +122,13 @@ Owner-facing Phase 0 report (Project store): `docs/phase-0-technical-report.md`
 |---|---|
 | PHP | **8.2.12** (XAMPP, CLI confirmed) |
 | Composer | 2.10.3 |
-| Node.js | v24.22.3 |
+| Node.js | v24.21.0 |
+| App name | Rakhi Ki Dukan |
+| Defaults | India / INR, guest checkout on, COD for India only |
+| Local database | `rakhikidukan` migrated and seeded (roles + one Super Admin) |
 | npm | 11.19.0 |
 | Apache | 2.4.58 – **running** (`httpd` processes observed) |
-| MariaDB | 10.4.32 – **running** (`mysqld` observed); DB `rakhikidukan` exists with **0 tables** |
+| MariaDB | 10.4.32 – **running**. Local DB `rakhikidukan` is migrated and seeded. |
 | Git | 2.56.0.windows.1 |
 | Laravel | **12.75.0** (`php artisan about`) |
 | Spatie Permission | 6.25.0 |
@@ -138,10 +141,10 @@ Owner-facing Phase 0 report (Project store): `docs/phase-0-technical-report.md`
 
 Laravel **is already installed**. Do **not** run `composer create-project` or overwrite the app.
 
-Present: dual-auth controllers/routes/middleware, `admins` + customer field migrations, Spatie permission migration + `RolePermissionSeeder`, Bootstrap 5 + Alpine in `package.json`, branding originals.
+Present: dual-auth controllers, auth Blade views, Bootstrap 5 brand CSS, Spatie roles, Super Admin seeder, `config/commerce.php` (India, INR, guest checkout, India-only COD), Phase 2–4 storefront, Phase 3 catalogue, and Phase 5 international tables (countries, currencies, exchange rates, country prices/availability) with DB-backed context selector and country landings.
 
-Gaps: migrations not applied (0 tables); storefront/admin Blade views mostly missing (only default `welcome.blade.php`); `vite.config.js` still references Tailwind while `package.json` has Bootstrap; `APP_NAME` currently `RakhiKiDukan` (should become **Rakhi Ki Dukan** after approval); default Laravel `README.md` still present.
+The default `welcome.blade.php` is unused and still contains Laravel's original Tailwind markup. It is not linked from any route. Cart, checkout, accounts, and Razorpay payment verification are live; live gateway keys and admin catalogue CMS are not configured/built yet.
 
 ## 9. Rule for next work
 
-Stop after Phase 0. Wait for owner approval of this foundation and answers in `PENDING_TASKS.md` before Phase 1 implementation work.
+Phase 7 payments/accounts is complete locally. Do not start Phase 8 until the owner asks. Do not deploy.

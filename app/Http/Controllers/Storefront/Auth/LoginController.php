@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Storefront\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\LoginRequest;
+use App\Services\Commerce\CartManager;
+use App\Services\Storefront\WishlistStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,7 +38,17 @@ class LoginController extends Controller
             ])->onlyInput('email');
         }
 
+        $guestCartToken = $request->session()->get(CartManager::SESSION_TOKEN_KEY);
         $request->session()->regenerate();
+
+        if (is_string($guestCartToken) && $guestCartToken !== '') {
+            $request->session()->put(CartManager::SESSION_TOKEN_KEY, $guestCartToken);
+        }
+
+        if ($user) {
+            app(CartManager::class)->mergeGuestCartIntoUser($user, is_string($guestCartToken) ? $guestCartToken : null);
+            app(WishlistStore::class)->mergeGuestIntoUser($user);
+        }
 
         return redirect()->intended(route('account.dashboard'));
     }

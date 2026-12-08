@@ -78,6 +78,8 @@ id, product_id, variant_id nullable, path, alt, sort_order, is_primary
 **product_country_prices**  
 id, product_id, variant_id nullable, country_id, currency_id, regular_price, sale_price nullable, sale_starts_at, sale_ends_at, unique (variant, country)
 
+**Phase 3 interim (kept):** `product_prices` stores `country_iso2` + `currency_code`. Phase 5 copies these onto `product_country_prices` without overwriting existing manual rows; storefront pricing prefers `product_country_prices`. Variants are not required for demo products.
+
 **product_country_availability**  
 product_id, country_id, is_available
 
@@ -116,13 +118,17 @@ id, supplier_id, purchase_id nullable, amount, method, paid_at, notes
 ## Cart and orders
 
 **carts**  
-id, user_id nullable, session_id, country_id, currency_id, coupon_id nullable, timestamps
+id, user_id nullable, session_id (storefront cart token), country_id, currency_id, coupon_id nullable, timestamps
 
 **cart_items**  
-id, cart_id, variant_id, qty, gift_message, gift_wrap boolean, price_snapshot
+id, cart_id, product_id (interim until variants), qty, gift_message, gift_wrap boolean, unit_price_snapshot nullable
+
+**Phase 6 note:** `products.stock_qty` is nullable interim stock (null = unlimited until Phase 10 inventory). Shipping/tax use `shipping_methods` / `shipping_rates` / `tax_rates` when present; otherwise checkout charges explicit config placeholder 0.00.
 
 **wishlists**  
 id, user_id, variant_id, unique (user, variant)
+
+**Phase 4 interim:** storefront wishlist is session-based (`storefront.wishlist_product_ids`) against `products.id` because variants and account wishlist sync are later. Persist to `wishlists` when customer account wishlist work starts.
 
 **coupons**  
 id, code unique, type (percent/fixed), value, min_order, max_discount, usage_limit, usage_per_customer, starts_at, ends_at, is_active
@@ -130,16 +136,19 @@ id, code unique, type (percent/fixed), value, min_order, max_discount, usage_lim
 **coupon_country, coupon_product, coupon_category** – restriction pivots
 
 **orders**  
-id, order_number unique, user_id nullable, guest_email, status, payment_status, country_id, currency_code, currency_symbol, exchange_rate_used nullable, subtotal, discount, shipping, tax, gift_wrap_total, grand_total, coupon_code snapshot, billing JSON snapshot, shipping JSON snapshot, gift_message, delivery_date nullable, notes, placed_at, timestamps, softDeletes
+id, order_number unique, user_id nullable, guest_email, status, payment_status, payment_method, razorpay_order_id nullable unique, country_id, currency_code, currency_symbol, exchange_rate_used nullable, subtotal, discount, shipping, tax, gift_wrap_total, grand_total, coupon_code snapshot, billing JSON snapshot, shipping JSON snapshot, gift_message, delivery_date nullable, notes, tracking_number/courier/url nullable, idempotency_key, placed_at, paid_at nullable, timestamps, softDeletes
 
 **order_items**  
 id, order_id, product_id, variant_id, name snapshot, sku snapshot, qty, unit_price, tax, discount, total, options JSON
 
 **payments**  
-id, order_id, gateway (razorpay/cod), amount, currency, status, gateway_payment_id, payload JSON, timestamps
+id, order_id, gateway (razorpay/cod), amount, currency, status, gateway_order_id, gateway_payment_id unique nullable, gateway_signature nullable, payload JSON, paid_at nullable, timestamps
 
 **transactions**  
-id, payment_id, type (charge, refund), amount, status, gateway_ref, timestamps
+id, payment_id, type (charge, refund), amount, status, gateway_ref, payload JSON, timestamps
+
+**payment_webhook_events** *(Phase 7)*  
+id, provider, event_id nullable, event_type, payload_hash, status (received/processed/ignored/failed), payload JSON, error_message, processed_at, unique(provider, event_id), unique(provider, payload_hash)
 
 **shipments**  
 id, order_id, courier_id, tracking_number, status, shipped_at, delivered_at, label_path nullable
@@ -201,6 +210,8 @@ Mega menu tree, admin-managed
 **jobs, job_batches, failed_jobs** – Laravel queue
 
 **recently_viewed** – user_id/session_id, product_id, viewed_at
+
+**Phase 4 interim:** recently viewed is session-based (`storefront.recently_viewed_product_ids`). Optional DB table can wait until account sync or analytics needs it.
 
 **gift_cards, wallets, loyalty_accounts, referrals** – schema stubs in Phase 14; tables created when that phase starts so unused tables do not clutter v1.
 

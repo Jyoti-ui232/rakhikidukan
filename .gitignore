@@ -16,9 +16,12 @@
 /public/build
 /public/hot
 /public/storage
+/public/images/uploads
 /storage/*.key
 /storage/pail
 /vendor
+/database/*.sql
+/database/*.dump
 Homestead.json
 Homestead.yaml
 Thumbs.db

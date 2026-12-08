@@ -11,6 +11,8 @@ class EnsureAdminIsActive
 {
     public function handle(Request $request, Closure $next): Response
     {
+        Auth::shouldUse('admin');
+
         $admin = $request->user('admin');
 
         if ($admin && ! $admin->isActive()) {
